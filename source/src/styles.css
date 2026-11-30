@@ -1,0 +1,505 @@
+@import "tailwindcss";
+
+/*
+ * Layout concept: a top-down racing pool. The hero is a live lane (water,
+ * caustics, floor stripe, lane ropes); sections run like lanes on a 1280px
+ * grid separated by hairline lane lines; numbers live in a mono face.
+ */
+:root {
+  --paper: #ffffff;
+  --mist: #f1f4f8;
+  --line: #dbe2ea;
+  --ink: #141a21;
+  --muted: #5a6573;
+  --accent: #0b3a8f;
+  --deep: #0a2c66;
+  --deep-2: #071f4a;
+  --on-deep: #ffffff;
+  --on-deep-muted: #b9c8e6;
+  --graphite: #1b2129;
+  --on-graphite: #e6ebf0;
+  --rope-a: #ffffff;
+  --rope-b: #3d7bf0;
+  --ok: #0f6b47;
+  --ok-bg: #e5f4ec;
+  --warn: #8a4a00;
+  --warn-bg: #fff2df;
+  --info: #0b3a8f;
+  --info-bg: #e9f0fd;
+  --logo-dry: #1b2129;
+  --logo-water: #4f9bff;
+  --logo-water-deep: #0b47c4;
+  --logo-back: #a8c8ff;
+  --shadow: 0 1px 2px rgb(10 30 70 / 0.06), 0 12px 32px -12px rgb(10 30 70 / 0.18);
+
+  --font-display-stack: "Roboto Flex", "Helvetica Neue", Arial, sans-serif;
+  --font-body-stack: "Onest", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono-stack: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1724;
+    --mist: #162233;
+    --line: #2c3c52;
+    --ink: #f3f6fa;
+    --muted: #b6c2d1;
+    --accent: #a6c6ff;
+    --deep: #0a2a60;
+    --deep-2: #061a3d;
+    --on-deep: #ffffff;
+    --on-deep-muted: #b3c3e3;
+    --graphite: #0a1019;
+    --on-graphite: #e8edf3;
+    --rope-a: #e9f0ff;
+    --rope-b: #3d7bf0;
+    --ok: #6fd3a5;
+    --ok-bg: #0f2a20;
+    --warn: #ffbe6b;
+    --warn-bg: #2d1f0b;
+    --info: #b7d0ff;
+    --info-bg: #1a2c4d;
+  --logo-dry: #eef2f7;
+  --logo-water: #8ec0ff;
+  --logo-water-deep: #3a7cf2;
+  --logo-back: #c4dbff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #0e1724;
+  --mist: #162233;
+  --line: #2c3c52;
+  --ink: #f3f6fa;
+  --muted: #b6c2d1;
+  --accent: #a6c6ff;
+  --deep: #0a2a60;
+  --deep-2: #061a3d;
+  --on-deep: #ffffff;
+  --on-deep-muted: #b3c3e3;
+  --graphite: #0a1019;
+  --on-graphite: #e8edf3;
+  --rope-a: #e9f0ff;
+  --rope-b: #3d7bf0;
+  --ok: #6fd3a5;
+  --ok-bg: #0f2a20;
+  --warn: #ffbe6b;
+  --warn-bg: #2d1f0b;
+  --info: #b7d0ff;
+  --info-bg: #1a2c4d;
+  --logo-dry: #eef2f7;
+  --logo-water: #8ec0ff;
+  --logo-water-deep: #3a7cf2;
+  --logo-back: #c4dbff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-mist: var(--mist);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-deep: var(--deep);
+  --color-deep-2: var(--deep-2);
+  --color-on-deep: var(--on-deep);
+  --color-on-deep-muted: var(--on-deep-muted);
+  --color-graphite: var(--graphite);
+  --color-on-graphite: var(--on-graphite);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --font-display: var(--font-display-stack);
+  --font-sans: var(--font-body-stack);
+  --font-mono: var(--font-mono-stack);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body-stack);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 60;
+    background: var(--paper);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+}
+
+@layer components {
+  .gutter {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 48rem) {
+    .gutter {
+      padding-left: max(32px, env(safe-area-inset-left, 0px));
+      padding-right: max(32px, env(safe-area-inset-right, 0px));
+    }
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+  }
+
+  /* Display type: Roboto Flex, expanded (wdth axis, Latin + Cyrillic) */
+  .display {
+    font-family: var(--font-display-stack);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+  .display-narrow {
+    font-family: var(--font-display-stack);
+    font-stretch: 100%;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .eyebrow {
+    font-family: var(--font-mono-stack);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .num {
+    font-family: var(--font-mono-stack);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0 1.4rem;
+    border-radius: 999px;
+    font-family: var(--font-display-stack);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform 0.25s var(--ease-out-expo), background-color 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn .arrow {
+    transition: transform 0.3s var(--ease-out-expo);
+  }
+  .btn:hover .arrow {
+    transform: translateX(4px);
+  }
+  .btn-solid {
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .btn-solid:hover {
+    background: var(--deep-2);
+    box-shadow: 0 10px 24px -10px rgb(10 44 102 / 0.6);
+  }
+  .btn-light {
+    background: #ffffff;
+    color: #0a2c66;
+  }
+  .btn-light:hover {
+    background: #e8f0ff;
+  }
+  .btn-outline-light {
+    border: 1.5px solid rgb(255 255 255 / 0.55);
+    color: #ffffff;
+  }
+  .btn-outline-light:hover {
+    border-color: #ffffff;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .btn-ghost {
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+  }
+  .btn-ghost:hover {
+    border-color: var(--ink);
+  }
+  .btn-sm {
+    min-height: 40px;
+    padding: 0 1rem;
+    font-size: 0.72rem;
+  }
+
+  /* Lane rope: floats seen from above */
+  .lane-rope {
+    height: 12px;
+    background-image:
+      linear-gradient(180deg, rgb(0 0 0 / 0.28), transparent 35%, transparent 65%, rgb(0 0 0 / 0.32)),
+      repeating-linear-gradient(90deg, var(--rope-a) 0 20px, transparent 20px 23px, var(--rope-b) 23px 43px, transparent 43px 46px);
+    opacity: 0.9;
+  }
+
+  /* Pool-floor lane lines used as subtle backgrounds */
+  .lane-lines {
+    background-image: repeating-linear-gradient(90deg, transparent 0 47px, color-mix(in srgb, var(--line) 70%, transparent) 47px 48px);
+  }
+
+  /* Scroll reveal: always visible at rest; only shifts in when scrolled to */
+  .reveal {
+    transition: transform 1s var(--ease-out-expo);
+    will-change: transform;
+  }
+  .reveal-pending {
+    transform: translateY(32px);
+  }
+
+  .swap-in {
+    animation: swapIn 0.45s var(--ease-out-expo) both;
+  }
+
+  /* Swim logo: original letter shapes as a mask, pool water inside */
+  .swim-logo {
+    --level: 64px;
+    position: relative;
+    display: block;
+    max-width: 100%;
+    aspect-ratio: 576 / 141;
+    overflow: hidden;
+    background: var(--logo-dry);
+    -webkit-mask-image: var(--logo-mask);
+    mask-image: var(--logo-mask);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+  .swim-logo--on-dark {
+    --logo-dry: #eef2f7;
+    --logo-water: #8ec0ff;
+    --logo-water-deep: #3a7cf2;
+    --logo-back: #c4dbff;
+  }
+  .swim-logo__water {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .swim-logo__level {
+    transform: translateY(var(--level));
+    transition: transform 1.1s var(--ease-out-expo);
+    animation: logoFill 2.8s cubic-bezier(0.33, 1, 0.68, 1) 0.35s backwards;
+  }
+  .swim-logo__bob {
+    animation: logoBob 3.2s ease-in-out infinite alternate;
+  }
+  .swim-logo__wave--front {
+    animation: logoWave 5s linear infinite;
+  }
+  .swim-logo__wave--back {
+    opacity: 0.85;
+    animation: logoWave 8s linear -3s infinite reverse;
+  }
+  .logo-link:hover .swim-logo,
+  .logo-link:focus-visible .swim-logo {
+    --level: 14px;
+  }
+
+  /* Footer brand signature: LIMPOPO SPORT set in the display face */
+  /* Sized to the footer's own width (container units), so it always fits. */
+  .signature-wrap {
+    container-type: inline-size;
+  }
+  .signature {
+    font-family: var(--font-display-stack);
+    font-stretch: 125%;
+    font-weight: 900;
+    font-size: 13vw;
+    font-size: 15cqi;
+    line-height: 0.84;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .signature span {
+    display: block;
+  }
+  @media (min-width: 48rem) {
+    .signature {
+      font-size: 7.2vw;
+      font-size: 8.6cqi;
+    }
+    .signature span {
+      display: inline;
+    }
+  }
+
+  .skip-link {
+    position: absolute;
+    left: max(16px, env(safe-area-inset-left, 0px));
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: var(--deep);
+    color: var(--on-deep);
+    transform: translateY(-200%);
+    transition: transform 0.2s;
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .acc-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.45s var(--ease-out-expo);
+  }
+  .acc-collapse[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+  .acc-collapse > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 56px;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #141a21;
+    padding: 0 3.5rem 0 1rem;
+    font-family: var(--font-mono-stack);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    border: 2px solid transparent;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field-input::placeholder {
+    color: #8b97a6;
+  }
+  .field-input:focus {
+    outline: none;
+    border-color: #7fa8ff;
+    box-shadow: 0 0 0 4px rgb(127 168 255 / 0.25);
+  }
+  .field-input[aria-invalid="true"] {
+    border-color: #ffb35c;
+  }
+}
+
+@keyframes logoFill {
+  from {
+    transform: translateY(150px);
+  }
+}
+
+@keyframes logoBob {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes logoWave {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-576px);
+  }
+}
+
+@keyframes swapIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .display {
+    font-stretch: 112%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal-pending {
+    transform: none;
+  }
+}
