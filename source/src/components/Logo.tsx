@@ -8,8 +8,8 @@ import { waterMotion } from '../lib/waterMotion';
  * The letter shapes come straight from the supplied logo file, used as a
  * mask (its alpha channel), so the outline is exactly the original. Only the
  * fill changes: graphite letters with pool water inside. The water rises when
- * the page loads, its surface moves, it rises higher on hover, and it tilts
- * with the phone (see lib/waterMotion.ts).
+ * the page loads, its surface moves, it rises higher on hover, and it sloshes
+ * when the logo is tapped (see lib/waterMotion.ts).
  *
  * `variant="original"` shows the supplied logo untouched.
  */

@@ -8,7 +8,6 @@ import { Hero } from './components/Hero';
 import { MeasureGuide } from './components/MeasureGuide';
 import { SizeFinder } from './components/SizeFinder';
 import { SizeGuide } from './components/SizeGuide';
-import { TiltDebug } from './components/TiltDebug';
 import { categories } from './data/categories';
 import { staticCatalog } from './data/products';
 import { sizeCharts } from './data/sizeCharts';
@@ -61,7 +60,6 @@ export function App() {
         <MeasureGuide />
       </main>
       <Footer />
-      <TiltDebug />
     </>
   );
 }
