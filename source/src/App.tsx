@@ -1,33 +1,33 @@
 import { useMemo, useState } from 'react';
-import type { CategoryId } from './commerce/types';
-import { Catalog, type CatalogFilter } from './components/Catalog';
-import { Collection } from './components/Collection';
+import { Brands } from './components/Brands';
 import { Footer } from './components/Footer';
+import { GearSection } from './components/GearSection';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { MeasureGuide } from './components/MeasureGuide';
 import { SizeFinder } from './components/SizeFinder';
 import { SizeGuide } from './components/SizeGuide';
-import { categories } from './data/categories';
-import { staticCatalog } from './data/products';
-import { sizeCharts } from './data/sizeCharts';
+import { brandCharts, brandsWithCharts } from './data/brands';
+import { sizeCharts, type GearId } from './data/sizeCharts';
 import { scrollToId } from './lib/hooks';
+import { firstChartOfGear, gearsWithCharts } from './lib/charts';
 
 export function App() {
-  const products = useMemo(() => staticCatalog.list(), []);
-  const counts = useMemo(() => {
-    const c: Partial<Record<CategoryId, number>> = {};
-    for (const p of products) c[p.category] = (c[p.category] ?? 0) + 1;
-    return c;
-  }, [products]);
-
-  const [filter, setFilter] = useState<CatalogFilter>('all');
   const [guideChart, setGuideChart] = useState(sizeCharts[0].id);
   const [finderRequest, setFinderRequest] = useState({ chartId: sizeCharts[0].id, n: 0 });
 
-  const openCategory = (id: CategoryId) => {
-    setFilter(id);
-    scrollToId('catalog');
+  const openGear = (gear: GearId) => {
+    const chart = firstChartOfGear(gear);
+    if (!chart) return;
+    setFinderRequest((r) => ({ chartId: chart.id, n: r.n + 1 }));
+    setGuideChart(chart.id);
+    scrollToId('find-your-size');
+  };
+  const openBrand = (brandId: string) => {
+    const chart = brandCharts(brandId)[0];
+    if (!chart) return;
+    setGuideChart(chart.id);
+    scrollToId('size-guide');
   };
   const showTable = (chartId: string) => {
     setGuideChart(chartId);
@@ -39,11 +39,14 @@ export function App() {
   };
 
   // Hero figures are counted from the data, never typed in.
-  const facts = [
-    { value: String(categories.length), label: 'категорий экипировки' },
-    { value: String(new Set(sizeCharts.map((c) => c.model)).size), label: 'модели стартовых костюмов' },
-    { value: String(sizeCharts.length), label: 'размерных таблиц Speedo' },
-  ];
+  const facts = useMemo(
+    () => [
+      { value: String(brandsWithCharts().length), label: 'бренда с таблицами размеров' },
+      { value: String(sizeCharts.length), label: 'размерных таблиц' },
+      { value: String(gearsWithCharts().length), label: 'типа снаряжения' },
+    ],
+    [],
+  );
 
   return (
     <>
@@ -53,8 +56,8 @@ export function App() {
       <Header />
       <main id="main">
         <Hero facts={facts} />
-        <Collection counts={counts} onOpen={openCategory} />
-        <Catalog products={products} filter={filter} onFilter={setFilter} onFit={findSize} onTable={showTable} />
+        <GearSection onOpen={openGear} />
+        <Brands onOpen={openBrand} />
         <SizeGuide chartId={guideChart} onChartChange={setGuideChart} onFindSize={findSize} />
         <SizeFinder request={finderRequest} onShowTable={showTable} />
         <MeasureGuide />

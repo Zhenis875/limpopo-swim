@@ -5,9 +5,10 @@ import { useBodyLock, useScrolled } from '../lib/hooks';
 import { ArrowRight, ChatIcon, CloseIcon, MenuIcon } from './Illustrations';
 
 export const nav = [
-  { id: 'collection', label: 'Коллекция' },
-  { id: 'catalog', label: 'Каталог' },
+  { id: 'gear', label: 'Снаряжение' },
+  { id: 'brands', label: 'Бренды' },
   { id: 'size-guide', label: 'Size Guide' },
+  { id: 'find-your-size', label: 'Подбор размера' },
   { id: 'how-to-measure', label: 'Как измерять' },
 ];
 

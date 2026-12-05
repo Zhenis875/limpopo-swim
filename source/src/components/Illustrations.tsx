@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { IllustrationKey } from '../data/categories';
+import type { IllustrationKey } from '../data/gear';
 
 /* Line-art equipment drawings. Stroke inherits currentColor. */
 

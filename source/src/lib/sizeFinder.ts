@@ -43,6 +43,8 @@ export interface FinderResult {
   fields: FieldResult[];
   missing: MeasureKey[];
   anchor?: MeasureKey;
+  /** Sizes whose table cell could not be read as numbers (left out of the match). */
+  unreadable: { size: string; raw: string }[];
 }
 
 /** Measurements a shopper can enter for this chart. */
@@ -107,7 +109,23 @@ function candidatesOf(o: FieldOutcome): string[] {
   }
 }
 
+function unreadableCells(chart: SizeChart, fields: FieldResult[]): { size: string; raw: string }[] {
+  const out: { size: string; raw: string }[] = [];
+  for (const f of fields) {
+    const col = chart.measurements.find((m) => m.key === f.key)?.values[f.unit];
+    col?.forEach((raw, i) => {
+      if (raw && !parseRange(raw) && !out.some((o) => o.size === chart.sizes[i] && o.raw === raw)) out.push({ size: chart.sizes[i], raw });
+    });
+  }
+  return out;
+}
+
 export function findSize(chart: SizeChart, inputs: Inputs, units: Units = {}): FinderResult {
+  const r = findSizeCore(chart, inputs, units);
+  return { ...r, unreadable: unreadableCells(chart, r.fields) };
+}
+
+function findSizeCore(chart: SizeChart, inputs: Inputs, units: Units): Omit<FinderResult, 'unreadable'> {
   const measures = inputMeasures(chart);
   const anchor: MeasureKey | undefined = chart.primary ?? (measures.length === 1 ? measures[0] : undefined);
 
@@ -150,10 +168,12 @@ export function findSize(chart: SizeChart, inputs: Inputs, units: Units = {}): F
     };
   }
 
-  // No key measurement in the source (e.g. point charts): every field must agree.
-  const singles = fields.map((f) => (f.outcome.kind === 'match' && f.outcome.sizes.length === 1 ? f.outcome.sizes[0] : null));
-  if (singles.every((s) => s !== null) && new Set(singles).size === 1) {
-    return { verdict: { status: 'size', size: singles[0]!, exact: missing.length === 0, conflicts: [] }, fields, missing };
+  // No key measurement in the source: the size must fit EVERY entered measurement.
+  if (fields.every((f) => f.outcome.kind === 'match')) {
+    const lists = fields.map((f) => (f.outcome as { sizes: string[] }).sizes);
+    const common = orderBy(chart, lists.reduce((acc, l) => acc.filter((x) => l.includes(x))));
+    if (common.length === 1) return { verdict: { status: 'size', size: common[0], exact: missing.length === 0, conflicts: [] }, fields, missing };
+    if (common.length > 1) return { verdict: { status: 'candidates', sizes: common, reason: 'boundary' }, fields, missing };
   }
   if (fields.every((f) => f.outcome.kind === 'below')) return { verdict: { status: 'outside', reason: 'below' }, fields, missing };
   if (fields.every((f) => f.outcome.kind === 'above')) return { verdict: { status: 'outside', reason: 'above' }, fields, missing };

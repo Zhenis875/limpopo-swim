@@ -27,17 +27,17 @@ export function Hero({ facts }: { facts: { value: string; label: string }[] }) {
           >
             Swimming
             <br />
-            Collection
+            Size Finder
           </h1>
           <p
             className="mt-7 max-w-[34rem] text-[1.06rem] leading-relaxed text-white/85 sm:text-[1.15rem]"
             style={{ animation: 'menuIn 1s cubic-bezier(.16,1,.3,1) 160ms both' }}
           >
-            Экипировка для тренировок и стартов: очки, шапочки, стартовые костюмы, ласты, инвентарь и сумки. Размер стартового костюма можно подобрать прямо здесь — по таблицам Speedo.
+            Таблицы размеров брендов для плавания и онлайн-подбор по вашим меркам: стартовые костюмы, купальники, шапочки, очки, ласты. Цифры — с официальных страниц брендов, без изменений.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row" style={{ animation: 'menuIn 1s cubic-bezier(.16,1,.3,1) 240ms both' }}>
-            <a href="#catalog" className="btn btn-light">
-              Explore collection <ArrowRight />
+            <a href="#find-your-size" className="btn btn-light">
+              Find your size <ArrowRight />
             </a>
             <a href="#size-guide" className="btn btn-outline-light">
               Size guide

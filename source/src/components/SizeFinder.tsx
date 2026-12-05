@@ -1,29 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { site, waLink } from '../config/site';
-import {
-  chartHasInches,
-  chartsByGroup,
-  getChart,
-  groupLabels,
-  measureLabels,
-  type ChartGroup,
-  type MeasureKey,
-  type SizeChart,
-  type Unit,
-} from '../data/sizeCharts';
+import { brandName } from '../data/brands';
+import { chartHasInches, getChart, groupLabels, measureLabels, type MeasureKey, type SizeChart, type Unit } from '../data/sizeCharts';
 import { displayValue, formatNumber, parseInput } from '../lib/ranges';
 import { columnSpan, findSize, inputMeasures, unitsFor, type FieldOutcome, type FieldResult, type FinderResult, type Inputs, type Units } from '../lib/sizeFinder';
+import { ChartPicker } from './ChartPicker';
 import { AlertIcon, ArrowRight, ChatIcon, CheckIcon, InfoIcon, RulerIcon } from './Illustrations';
 import { Reveal, SectionHead, Segmented } from './ui';
-
-type Age = 'adult' | 'junior';
-type Sex = 'male' | 'female';
-
-const groupOf = (age: Age, sex: Sex): ChartGroup => (age === 'adult' ? (sex === 'male' ? 'men' : 'women') : sex === 'male' ? 'boys' : 'girls');
-const ageSexOf = (g: ChartGroup): { age: Age; sex: Sex } => ({
-  age: g === 'men' || g === 'women' ? 'adult' : 'junior',
-  sex: g === 'men' || g === 'boys' ? 'male' : 'female',
-});
 
 const EXAMPLE = { chartId: 'men-lzr-racer-x', values: { waist: '80', hip: '95' } as Record<string, string> };
 
@@ -54,6 +37,15 @@ interface View {
 }
 
 function describe(chart: SizeChart, r: FinderResult): View {
+  const view = describeCore(chart, r);
+  const extra: string[] = [];
+  const v = r.verdict;
+  if (chart.betweenRule && v.status === 'candidates') extra.push(`Правило ${brandName(chart.brand)}: ${chart.betweenRule.ru}`);
+  for (const u of r.unreadable) extra.push(`В таблице для размера ${u.size} напечатано «${u.raw}» — это значение не читается и не учитывалось.`);
+  return extra.length ? { ...view, lines: [...view.lines, ...extra] } : view;
+}
+
+function describeCore(chart: SizeChart, r: FinderResult): View {
   const v = r.verdict;
   const anchorField = r.fields.find((f) => f.key === r.anchor);
   const needList = inputMeasures(chart).map((k) => lower(label(k))).join(', ');
@@ -74,7 +66,7 @@ function describe(chart: SizeChart, r: FinderResult): View {
         chip: 'Не хватает данных',
         big: '—',
         title: `Нужна мерка: ${lower(label(v.primary))}`,
-        lines: [`Для ${chart.model} размер определяется по этой мерке — так указано в таблице Speedo.`],
+        lines: [`Для ${chart.model} размер определяется по этой мерке — так указано в таблице ${brandName(chart.brand)}.`],
       };
     case 'size': {
       if (v.exact) {
@@ -122,6 +114,15 @@ function describe(chart: SizeChart, r: FinderResult): View {
           ],
         };
       }
+      if (v.reason === 'boundary' && !anchorField) {
+        return {
+          tone: 'warn',
+          chip: 'На границе размеров',
+          big,
+          title: 'Подходят несколько размеров',
+          lines: [`Все ваши мерки попадают в диапазоны размеров ${v.sizes.join(' и ')}.`, 'Таблица не даёт однозначного ответа — проверьте размер вручную или примерьте.'],
+        };
+      }
       if (v.reason === 'between') {
         const o = anchorField?.outcome;
         return {
@@ -163,9 +164,9 @@ function describe(chart: SizeChart, r: FinderResult): View {
 function whatsappText(chart: SizeChart, r: FinderResult, view: View): string {
   const lines = [
     'Здравствуйте! Подбор размера на сайте LIMPOPO SWIM.',
-    `Модель: ${chart.model} (${groupLabels[chart.group].short})`,
+    `Бренд и модель: ${brandName(chart.brand)} · ${chart.model} (${groupLabels[chart.group].short})`,
     ...r.fields.map((f) => `${label(f.key)}: ${fmtField(f)}`),
-    `Результат по таблице Speedo: ${view.big !== '—' ? view.big : 'не определён'} — ${view.chip.toLowerCase()}`,
+    `Результат по таблице ${brandName(chart.brand)}: ${view.big !== '—' ? view.big : 'не определён'} — ${view.chip.toLowerCase()}`,
   ];
   return lines.join('\n');
 }
@@ -179,7 +180,6 @@ const toneStyles = {
 export function SizeFinder({ request, onShowTable }: { request: { chartId: string; n: number }; onShowTable: (id: string) => void }) {
   const [chartId, setChartId] = useState(EXAMPLE.chartId);
   const chart = getChart(chartId)!;
-  const { age, sex } = ageSexOf(chart.group);
   const [values, setValues] = useState<Record<string, string>>(EXAMPLE.values);
   const [unitMode, setUnitMode] = useState<Unit>('cm');
   const [example, setExample] = useState(true);
@@ -194,12 +194,12 @@ export function SizeFinder({ request, onShowTable }: { request: { chartId: strin
     setUnitMode('cm');
   }, [request.n, request.chartId]);
 
-  const selectGroup = (g: ChartGroup) => {
-    if (g === chart.group) return;
-    const idx = chartsByGroup(chart.group).findIndex((c) => c.id === chart.id);
-    const list = chartsByGroup(g);
-    setChartId(list[Math.min(Math.max(idx, 0), list.length - 1)].id);
-    if (example || ageSexOf(g).age !== age) setValues({});
+  const selectChart = (id: string) => {
+    if (id === chartId) return;
+    const next = getChart(id);
+    setChartId(id);
+    // Another model has other measurements: keep only values that still apply.
+    if (example || !next || next.group !== chart.group || next.gear !== chart.gear) setValues({});
     setExample(false);
   };
 
@@ -252,9 +252,9 @@ export function SizeFinder({ request, onShowTable }: { request: { chartId: strin
       <div className="wrap relative">
         <SectionHead
           tone="deep"
-          eyebrow="Size finder · по таблицам Speedo"
+          eyebrow="Size finder · по таблицам брендов"
           title={<span id="finder-title">Find your size</span>}
-          lead="Введите мерки — сайт сверит их с таблицей выбранной модели. Если значение на границе размеров, между ними или вне таблицы, вы увидите предупреждение, а не догадку."
+          lead="Выберите бренд и модель, введите мерки — сайт сверит их с таблицей этой модели. Если значение на границе размеров, между ними или вне таблицы, вы увидите предупреждение, а не догадку."
         />
 
         <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
@@ -262,70 +262,13 @@ export function SizeFinder({ request, onShowTable }: { request: { chartId: strin
           <Reveal className="min-w-0">
             <form className="grid gap-9" onSubmit={(e) => e.preventDefault()} noValidate>
               <fieldset className="min-w-0">
-                <legend className="eyebrow mb-4 text-on-deep-muted">1 · Пол и возраст</legend>
-                <div className="flex flex-wrap gap-3">
-                  <Segmented
-                    idPrefix="f-age"
-                    tone="deep"
-                    label="Возрастная категория"
-                    value={age}
-                    onChange={(a) => selectGroup(groupOf(a, sex))}
-                    options={[
-                      { value: 'adult', label: 'Взрослый' },
-                      { value: 'junior', label: 'Junior' },
-                    ]}
-                  />
-                  <Segmented
-                    idPrefix="f-sex"
-                    tone="deep"
-                    label="Пол"
-                    value={sex}
-                    onChange={(s) => selectGroup(groupOf(age, s))}
-                    options={
-                      age === 'adult'
-                        ? [
-                            { value: 'male', label: 'Мужской' },
-                            { value: 'female', label: 'Женский' },
-                          ]
-                        : [
-                            { value: 'male', label: 'Мальчик' },
-                            { value: 'female', label: 'Девочка' },
-                          ]
-                    }
-                  />
-                </div>
-              </fieldset>
-
-              <fieldset className="min-w-0">
-                <legend className="eyebrow mb-4 text-on-deep-muted">2 · Модель</legend>
-                <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Модель стартового костюма">
-                  {chartsByGroup(chart.group).map((c) => {
-                    const active = c.id === chart.id;
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => {
-                          setChartId(c.id);
-                          setExample(false);
-                        }}
-                        className={`rounded-2xl border-2 px-5 py-4 text-left transition-[border-color,background-color] duration-300 ${
-                          active ? 'border-white bg-white/12' : 'border-white/20 hover:border-white/50'
-                        }`}
-                      >
-                        <span className="eyebrow block text-[0.6rem] text-on-deep-muted">{c.primary ? `Главная мерка: ${lower(label(c.primary))}` : c.kind === 'point' ? 'Точные значения' : 'По талии'}</span>
-                        <span className="display-narrow mt-1 block text-[1.1rem] uppercase leading-tight">{c.model}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <legend className="eyebrow mb-4 text-on-deep-muted">1 · Бренд и модель</legend>
+                <ChartPicker chart={chart} onChange={selectChart} tone="deep" idPrefix="f" />
               </fieldset>
 
               <fieldset className="min-w-0">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                  <legend className="eyebrow text-on-deep-muted">3 · Мерки</legend>
+                  <legend className="eyebrow text-on-deep-muted">2 · Мерки</legend>
                   {hasIn && (
                     <Segmented
                       idPrefix="f-unit"
@@ -415,7 +358,9 @@ export function SizeFinder({ request, onShowTable }: { request: { chartId: strin
                 </div>
                 <div className="min-w-0 text-right">
                   <p className="display-narrow text-[1rem] uppercase leading-tight">{chart.model}</p>
-                  <p className="text-[0.84rem] text-muted">{groupLabels[chart.group].short}</p>
+                  <p className="text-[0.84rem] text-muted">
+                    {brandName(chart.brand)} · {groupLabels[chart.group].short}
+                  </p>
                 </div>
               </div>
 
@@ -454,7 +399,7 @@ export function SizeFinder({ request, onShowTable }: { request: { chartId: strin
                 )}
               </div>
               <p className="mt-4 text-[0.78rem] leading-relaxed text-muted">
-                Расчёт строго по таблице Speedo для выбранной модели, без усреднений. WhatsApp: <span className="num select-all text-ink">{site.whatsappDisplay}</span>
+                Расчёт строго по таблице {brandName(chart.brand)} для выбранной модели, без усреднений. WhatsApp: <span className="num select-all text-ink">{site.whatsappDisplay}</span>
               </p>
             </div>
           </Reveal>

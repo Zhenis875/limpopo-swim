@@ -1,19 +1,21 @@
 /**
- * Racing size charts.
+ * Size charts of all brands, in one shape.
  *
- * Source: Speedo Australia — Racing Size Chart
- * https://speedo.com.au/size-chart-racing-all.html
+ * Every value is copied verbatim from the brand's own page (including the unit
+ * suffix when the page prints one). Nothing is converted, rounded or filled in:
+ * inches exist only where the brand publishes them, and an empty source cell is
+ * kept as `null`. Each table is its own chart — tables are never merged.
  *
- * Every value below is copied verbatim from the source page (including the
- * unit suffix as written there). Nothing is converted, rounded or filled in:
- * inches exist only where Speedo publishes them, and an empty source cell is
- * kept as `null`. Each model has its own chart — charts are never merged.
+ * Speedo racing suits live in this file; other brands have their own file
+ * (arenaCharts.ts, ...) and are added to `sizeCharts` at the bottom.
  */
+import { arenaCharts } from './arenaCharts';
 
 export type Unit = 'cm' | 'in';
-export type MeasureKey = 'chest' | 'waist' | 'hip' | 'bodyLoop' | 'height' | 'swimwearSize';
-export type ChartGroup = 'men' | 'women' | 'boys' | 'girls';
+export type MeasureKey = 'chest' | 'highBust' | 'underBust' | 'waist' | 'hip' | 'bodyLoop' | 'height' | 'swimwearSize' | 'ref';
+export type ChartGroup = 'men' | 'women' | 'boys' | 'girls' | 'kids' | 'unisex';
 export type ChartKind = 'range' | 'point';
+export type GearId = 'racing' | 'swimwear' | 'wetsuit' | 'caps' | 'goggles' | 'fins' | 'training' | 'accessories';
 
 export interface Measurement {
   key: MeasureKey;
@@ -21,7 +23,7 @@ export interface Measurement {
   sourceLabel: string;
   /** Values per unit, one per size, verbatim. `null` = empty cell in the source. */
   values: Partial<Record<Unit, (string | null)[]>>;
-  /** false for reference rows that are not body measurements (e.g. swimwear size). */
+  /** false for reference rows that are not body measurements (e.g. other size systems). */
   input: boolean;
 }
 
@@ -32,13 +34,23 @@ export interface ChartNote {
   ru: string;
 }
 
+export interface ChartSource {
+  label: string;
+  url: string;
+}
+
 export interface SizeChart {
   id: string;
+  /** Brand id, see data/brands.ts. */
+  brand: string;
+  gear: GearId;
   group: ChartGroup;
-  /** Model name exactly as published. */
+  /** Model / line name exactly as published. */
   model: string;
   /** Table heading exactly as on the source page. */
   sourceTitle: string;
+  /** Label of the size row as printed (e.g. "INTERNATIONAL SIZE"). */
+  sizeLabel?: string;
   sizes: string[];
   measurements: Measurement[];
   /** Most important measurement, only where the source states one. */
@@ -46,6 +58,9 @@ export interface SizeChart {
   /** range = each size covers a min–max span; point = single reference values. */
   kind: ChartKind;
   notes: ChartNote[];
+  /** The brand's own rule for shoppers between two sizes, where the page states one. */
+  betweenRule?: ChartNote;
+  source: ChartSource;
 }
 
 const HIP_NOTE: ChartNote = {
@@ -59,7 +74,9 @@ const MEASURE_YOURSELF: ChartNote = {
   ru: 'Speedo рекомендует не ориентироваться на размер прошлых стартовых костюмов, а снять мерки и выбрать размер по таблице.',
 };
 
-export const sizeCharts: SizeChart[] = [
+type BaseChart = Omit<SizeChart, 'brand' | 'gear' | 'source'>;
+
+const speedoBase: BaseChart[] = [
   // ───────────────────────── MALE RACING SUITS ─────────────────────────
   {
     id: 'men-lzr-racer-x',
@@ -318,24 +335,48 @@ export const sizeCharts: SizeChart[] = [
   },
 ];
 
+export const SPEEDO_SOURCE: ChartSource = {
+  label: 'Speedo Australia — Racing Size Chart',
+  url: 'https://speedo.com.au/size-chart-racing-all.html',
+};
+
+const speedoCharts: SizeChart[] = speedoBase.map((c) => ({ ...c, brand: 'speedo', gear: 'racing', source: SPEEDO_SOURCE }));
+
+export const sizeCharts: SizeChart[] = [...speedoCharts, ...arenaCharts];
+
 export const measureYourselfNote = MEASURE_YOURSELF;
 
-export const groupLabels: Record<ChartGroup, { ru: string; en: string; short: string }> = {
-  men: { ru: 'Мужские', en: 'Male Racing Suits', short: 'Мужской' },
-  women: { ru: 'Женские', en: 'Female Racing Suits', short: 'Женский' },
-  boys: { ru: 'Junior · мальчики', en: 'Junior Boys Racing Suits', short: 'Junior · мальчики' },
-  girls: { ru: 'Junior · девочки', en: 'Junior Girls Racing Suits', short: 'Junior · девочки' },
+export const groupLabels: Record<ChartGroup, { ru: string; short: string }> = {
+  men: { ru: 'Мужские', short: 'Мужской' },
+  women: { ru: 'Женские', short: 'Женский' },
+  boys: { ru: 'Мальчики', short: 'Мальчики' },
+  girls: { ru: 'Девочки', short: 'Девочки' },
+  kids: { ru: 'Детские', short: 'Детский' },
+  unisex: { ru: 'Унисекс', short: 'Унисекс' },
+};
+
+export const gearLabels: Record<GearId, { ru: string; en: string }> = {
+  racing: { ru: 'Стартовые костюмы', en: 'Racing suits' },
+  swimwear: { ru: 'Купальники и плавки', en: 'Swimwear' },
+  wetsuit: { ru: 'Гидрокостюмы', en: 'Wetsuits' },
+  caps: { ru: 'Шапочки', en: 'Caps' },
+  goggles: { ru: 'Очки', en: 'Goggles' },
+  fins: { ru: 'Ласты', en: 'Fins' },
+  training: { ru: 'Тренировочный инвентарь', en: 'Training gear' },
+  accessories: { ru: 'Аксессуары', en: 'Accessories' },
 };
 
 export const measureLabels: Record<MeasureKey, { ru: string; short: string; en: string }> = {
   chest: { ru: 'Обхват груди', short: 'Грудь', en: 'Chest' },
+  highBust: { ru: 'Обхват под подмышками', short: 'Верх груди', en: 'High bust' },
+  underBust: { ru: 'Обхват под грудью', short: 'Под грудью', en: 'Under bust' },
   waist: { ru: 'Талия', short: 'Талия', en: 'Waist' },
   hip: { ru: 'Обхват бёдер', short: 'Бёдра', en: 'Hip' },
   bodyLoop: { ru: 'Body Loop', short: 'Body Loop', en: 'Body Loop' },
   height: { ru: 'Рост', short: 'Рост', en: 'Height' },
   swimwearSize: { ru: 'Размер купальника', short: 'Swimwear', en: 'Swimwear size' },
+  ref: { ru: 'Другая система размеров', short: '', en: 'Size system' },
 };
 
-export const chartsByGroup = (group: ChartGroup) => sizeCharts.filter((c) => c.group === group);
 export const getChart = (id: string) => sizeCharts.find((c) => c.id === id);
 export const chartHasInches = (chart: SizeChart) => chart.measurements.some((m) => !!m.values.in);

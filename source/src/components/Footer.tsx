@@ -38,7 +38,7 @@ export function Footer() {
             <div className="min-w-0">
               <p className="eyebrow text-on-graphite/50">Swim</p>
               <p className="mt-4 max-w-[34ch] text-[1.05rem] leading-relaxed text-on-graphite/80">
-                Экипировка для бассейна и старта, таблицы размеров Speedo и онлайн-подбор размера стартового костюма.
+                Таблицы размеров брендов для плавания и онлайн-подбор размера: стартовые костюмы, купальники, шапочки, очки, ласты.
               </p>
             </div>
 
@@ -104,11 +104,7 @@ export function Footer() {
           <div className="mt-8 flex flex-col gap-3 border-t border-white/12 pt-6 text-[0.8rem] text-on-graphite/55 md:flex-row md:items-center md:justify-between">
             <p>© 2026</p>
             <p className="max-w-[70ch] md:text-right">
-              Таблицы размеров:{' '}
-              <a href={site.sizeSource.url} target="_blank" rel="noopener noreferrer" className="underline decoration-white/25 underline-offset-4 hover:text-white">
-                {site.sizeSource.label}
-              </a>
-              . Speedo — торговая марка Speedo International Limited.
+              Таблицы размеров — с официальных сайтов брендов, источник указан под каждой таблицей. Названия брендов — торговые марки их владельцев.
             </p>
           </div>
         </div>

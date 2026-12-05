@@ -10,6 +10,7 @@ export function parseRange(raw: string | null | undefined): NumRange | null {
   if (!cleaned) return null;
   const parts = cleaned.split('-').map((s) => Number.parseFloat(s.trim()));
   if (parts.length === 0 || parts.length > 2 || parts.some((n) => Number.isNaN(n))) return null;
+  if (parts.length === 2 && parts[0] > parts[1]) return null; // a slip in the source (e.g. "98-10"): not usable
   return parts.length === 1 ? { min: parts[0], max: parts[0] } : { min: parts[0], max: parts[1] };
 }
 

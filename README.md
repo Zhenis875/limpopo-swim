@@ -1,8 +1,64 @@
 # LIMPOPO SWIM
 
-Мини-сайт направления LIMPOPO SWIM магазина LIMPOPO SPORT: https://zhenis875.github.io/limpopo-swim/
+Премиальный мини-сайт направления LIMPOPO SWIM магазина LIMPOPO SPORT: таблицы размеров брендов для плавания (Size Guide) и онлайн-подбор размера (Find Your Size). Каталога товаров нет: сайт только помогает выбрать размер.
 
-- В корне репозитория лежит готовый сайт, который показывает GitHub Pages: `index.html`, `assets/`, `og-image.png`, `robots.txt`, `sitemap.xml`.
-- В папке `source/` исходники (React + TypeScript + Tailwind). Как собирать и добавлять товары, написано в `source/README.md`.
+Стек: **React 19 + TypeScript + Tailwind CSS v4**, сборка **esbuild**. Анимации сделаны на CSS и Web Animations API, без тяжёлых библиотек. Страница заранее отрисовывается в статический HTML (быстрая загрузка и SEO), потом React её «оживляет».
 
-Обновление сайта: в папке `source/` выполнить `SITE_URL=https://zhenis875.github.io/limpopo-swim npm run build` и скопировать содержимое `source/dist/site/` в корень репозитория.
+## Запуск
+
+```bash
+npm install
+npm run dev        # сборка + локальный сервер http://localhost:5173, пересборка при изменениях
+npm run build      # готовые файлы в dist/
+npm run typecheck  # проверка типов TypeScript
+```
+
+После `npm run build`:
+
+- `dist/site/`: готовый сайт для любого статического хостинга (GitHub Pages, Netlify, Vercel, свой сервер). Загрузите содержимое папки целиком.
+- `dist/artifact/`: та же страница в формате для публикации через Claude.
+
+### SEO и свой домен
+
+Укажите адрес сайта при сборке, тогда появятся canonical, Open Graph-ссылки, картинка для соцсетей и sitemap.xml:
+
+```bash
+SITE_URL=https://swim.limpopo.kz npm run build
+```
+
+### Деплой на GitHub Pages
+
+1. Создайте репозиторий и загрузите в него содержимое `dist/site/` (файл `.nojekyll` уже лежит там).
+2. Settings → Pages → Deploy from a branch → выберите ветку и папку `/ (root)`.
+
+## Структура
+
+```
+src/
+  config/site.ts          название, WhatsApp, URL сайта
+  data/sizeCharts.ts      типы данных, таблицы Speedo и общий список sizeCharts
+  data/arenaCharts.ts     таблицы Arena (по одному файлу на бренд)
+  data/brands.ts          19 брендов магазина; сайт показывает, у каких уже есть таблицы
+  data/gear.ts            типы снаряжения (стартовые костюмы, купальники, шапочки, очки, ласты, инвентарь)
+  lib/charts.ts           выбор бренд → снаряжение → для кого → модель
+  lib/sizeFinder.ts       подбор размера по таблице (границы, промежутки, вне таблицы)
+  lib/ranges.ts           разбор значений таблиц и ввода пользователя
+  components/             Hero, GearSection, Brands, SizeGuide, SizeFinder, MeasureGuide, Footer, Logo
+scripts/build.mjs         сборка: Tailwind, esbuild, предрендер, SEO
+```
+
+## Как добавить бренд
+
+1. Создайте `src/data/<бренд>Charts.ts` по образцу `arenaCharts.ts`: одна таблица с официальной страницы бренда = один объект `SizeChart` (бренд, тип снаряжения, для кого, размеры, строки мерок, источник со ссылкой).
+2. Цифры копируйте с официальной страницы как есть: без округления, без пересчёта единиц, пустая ячейка = `null`. Ничего не добавляйте от себя. Если в источнике опечатка, оставьте как напечатано и добавьте пояснение в `notes`.
+3. Подключите массив в конце `src/data/sizeCharts.ts` (`sizeCharts = [...speedoCharts, ...arenaCharts, ...]`).
+4. Бренд уже есть в `src/data/brands.ts`: в разделе «Бренды» его карточка сама станет активной, а выбор бренда появится в Size Guide и Find Your Size.
+
+## Таблицы размеров
+
+Таблицы берутся только с официальных сайтов брендов; ссылка на источник показана под каждой таблицей. Сейчас добавлены:
+
+- **Speedo**: [Racing Size Chart](https://speedo.com.au/size-chart-racing-all.html), 8 таблиц стартовых костюмов;
+- **Arena**: [Size guide, мужские](https://www.arenasport.com/en_uk/size-guide/men) и [женские](https://www.arenasport.com/en_no/size-guide/women), 8 таблиц (стартовые костюмы, купальники, плавки, бикини, plus size).
+
+Значения перенесены без изменений, вместе с единицами из оригинала. Дюймы показываются только там, где бренд их публикует. Таблицы разных моделей и брендов не смешиваются. Подбор размера не усредняет и не придумывает значения: если мерка на границе, между размерами или вне таблицы, сайт показывает предупреждение и советует проверить размер вручную; если бренд сам указал правило для промежуточных размеров, оно показывается рядом с результатом.
