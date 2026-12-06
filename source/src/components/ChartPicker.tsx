@@ -36,8 +36,8 @@ export function ChartPicker({
   const change = (want: Parameters<typeof pickChart>[1]) => onChange(pickChart(chart, want).id);
 
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="grid grid-cols-1 gap-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         {brands.length > 1 && (
           <Segmented
             idPrefix={`${idPrefix}-brand`}
@@ -75,7 +75,7 @@ export function ChartPicker({
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={`Модель · ${brandName(chart.brand)}`}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label={`Модель · ${brandName(chart.brand)}`}>
         {models.map((c) => {
           const active = c.id === chart.id;
           return (

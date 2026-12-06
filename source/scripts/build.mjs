@@ -29,7 +29,7 @@ const FONTS_HREF =
 const META = {
   title: 'LIMPOPO SWIM',
   description:
-    'LIMPOPO SWIM — экипировка для плавания от LIMPOPO SPORT: очки, шапочки, стартовые костюмы, ласты, инвентарь и сумки. Таблицы размеров Speedo и онлайн-подбор размера стартового костюма.',
+    'LIMPOPO SWIM — подбор размера для плавания от LIMPOPO SPORT: введите мерки, и сайт сверит их с официальными таблицами размеров брендов — стартовые костюмы, купальники и плавки.',
   themeColor: '#0a2c66',
 };
 
@@ -144,7 +144,7 @@ function headTags({ full }) {
     `<meta property="og:type" content="website">`,
     `<meta property="og:locale" content="ru_RU">`,
     `<meta property="og:site_name" content="LIMPOPO SPORT">`,
-    `<meta property="og:title" content="LIMPOPO SWIM — Swimming Collection">`,
+    `<meta property="og:title" content="LIMPOPO SWIM — подбор размера для плавания">`,
     `<meta property="og:description" content="${escAttr(META.description)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
   );

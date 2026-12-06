@@ -1,7 +1,9 @@
 import { PoolCanvas } from './PoolCanvas';
 import { ArrowRight } from './Illustrations';
 
-export function Hero({ facts }: { facts: { value: string; label: string }[] }) {
+const steps = ['Выберите снаряжение', 'Для кого', 'Введите мерки', 'Получите размер'];
+
+export function Hero() {
   return (
     <section
       id="top"
@@ -18,41 +20,40 @@ export function Hero({ facts }: { facts: { value: string; label: string }[] }) {
       <div className="gutter">
         <div className="wrap pb-16 pt-16 sm:pb-24 sm:pt-24 lg:pb-28 lg:pt-28">
           <p className="eyebrow flex items-center gap-3 text-on-deep-muted" style={{ animation: 'menuIn .8s cubic-bezier(.16,1,.3,1) both' }}>
-            <span className="inline-block h-px w-8 bg-current" /> Экипировка для плавания
+            <span className="inline-block h-px w-8 bg-current" /> Подбор размера для плавания
           </p>
           <h1
             id="hero-title"
             className="display mt-6 text-[clamp(2.15rem,9.4vw,7.6rem)] leading-[0.88]"
             style={{ animation: 'menuIn 1s cubic-bezier(.16,1,.3,1) 80ms both' }}
           >
-            Swimming
+            Найдите
             <br />
-            Size Finder
+            свой размер
           </h1>
           <p
             className="mt-7 max-w-[34rem] text-[1.06rem] leading-relaxed text-white/85 sm:text-[1.15rem]"
             style={{ animation: 'menuIn 1s cubic-bezier(.16,1,.3,1) 160ms both' }}
           >
-            Таблицы размеров брендов для плавания и онлайн-подбор по вашим меркам: стартовые костюмы, купальники, шапочки, очки, ласты. Цифры — с официальных страниц брендов, без изменений.
+            Выберите, что нужно подобрать, введите мерки — сайт сверит их с официальными таблицами брендов. Если таблица не даёт однозначного ответа, вы увидите это, а не догадку.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row" style={{ animation: 'menuIn 1s cubic-bezier(.16,1,.3,1) 240ms both' }}>
             <a href="#find-your-size" className="btn btn-light">
-              Find your size <ArrowRight />
+              Подобрать размер <ArrowRight />
             </a>
             <a href="#size-guide" className="btn btn-outline-light">
-              Size guide
+              Таблицы размеров
             </a>
           </div>
 
-          <dl className="mt-14 grid max-w-2xl grid-cols-3 gap-4 border-t border-white/20 pt-6 sm:mt-20">
-            {facts.map((f) => (
-              <div key={f.label} className="min-w-0">
-                <dt className="sr-only">{f.label}</dt>
-                <dd className="num text-[1.6rem] font-medium leading-none sm:text-[2.1rem]">{f.value}</dd>
-                <dd className="mt-2 text-[0.8rem] leading-snug text-on-deep-muted sm:text-[0.86rem]">{f.label}</dd>
-              </div>
+          <ol className="mt-14 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-5 border-t border-white/20 pt-6 sm:mt-20 sm:grid-cols-4" aria-label="Как это работает">
+            {steps.map((t, i) => (
+              <li key={t} className="min-w-0">
+                <span className="num text-[1.5rem] font-medium leading-none sm:text-[1.9rem]">{String(i + 1).padStart(2, '0')}</span>
+                <span className="mt-2 block text-[0.86rem] leading-snug text-on-deep-muted sm:text-[0.9rem]">{t}</span>
+              </li>
             ))}
-          </dl>
+          </ol>
         </div>
       </div>
     </section>

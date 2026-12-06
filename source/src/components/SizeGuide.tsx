@@ -98,9 +98,9 @@ export function SizeGuide({
     <section id="size-guide" aria-labelledby="size-guide-title" className="gutter border-t border-line bg-mist py-20 sm:py-28">
       <div className="wrap">
         <SectionHead
-          eyebrow="Таблицы размеров брендов"
-          title={<span id="size-guide-title">Size Guide</span>}
-          lead="Таблицы с официальных страниц брендов, значения без изменений. У каждой модели своя таблица: размеры разных моделей и брендов не смешиваются, даже если названия совпадают."
+          eyebrow="Таблицы размеров"
+          title={<span id="size-guide-title">Таблицы брендов</span>}
+          lead="Справочник: таблицы с официальных страниц брендов, значения без изменений. У каждой модели своя таблица: размеры разных моделей и брендов не смешиваются, даже если названия совпадают."
           aside={
             <a href="#how-to-measure" className="btn btn-ghost btn-sm bg-paper">
               Как снять мерки <ArrowRight className="h-3.5 w-3.5" />
@@ -109,7 +109,7 @@ export function SizeGuide({
         />
 
         <Reveal className="mt-10 rounded-[28px] bg-paper p-4 shadow-[var(--shadow)] sm:p-8 lg:p-10">
-          <div className="grid gap-6">
+          <div className="grid grid-cols-1 gap-6">
             <ChartPicker chart={chart} onChange={onChartChange} tone="light" idPrefix="sg" />
             <div className="flex items-center justify-between gap-3">
               <p className="eyebrow text-[0.68rem] text-muted">Единицы измерения</p>

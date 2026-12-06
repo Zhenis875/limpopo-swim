@@ -3,12 +3,6 @@ import { site, waLink } from '../config/site';
 import { nav } from './Header';
 import { ArrowRight, ChatIcon, CheckIcon, CopyIcon } from './Illustrations';
 
-const fitLinks = [
-  { id: 'size-guide', label: 'Size Guide' },
-  { id: 'find-your-size', label: 'Find your size' },
-  { id: 'how-to-measure', label: 'Как снять мерки' },
-];
-
 export function Footer() {
   const [copied, setCopied] = useState(false);
 
@@ -38,27 +32,15 @@ export function Footer() {
             <div className="min-w-0">
               <p className="eyebrow text-on-graphite/50">Swim</p>
               <p className="mt-4 max-w-[34ch] text-[1.05rem] leading-relaxed text-on-graphite/80">
-                Таблицы размеров брендов для плавания и онлайн-подбор размера: стартовые костюмы, купальники, шапочки, очки, ласты.
+                Подбор размера для плавания по официальным таблицам брендов: стартовые костюмы, купальники и другое снаряжение.
               </p>
             </div>
 
-            <div className="grid gap-10 sm:grid-cols-3">
+            <div className="grid gap-10 sm:grid-cols-2">
               <nav aria-label="Разделы" className="min-w-0">
                 <p className="eyebrow text-on-graphite/50">Разделы</p>
                 <ul className="mt-4 grid gap-2.5">
-                  {nav.slice(0, 2).map((n) => (
-                    <li key={n.id}>
-                      <a href={`#${n.id}`} className="text-[0.95rem] transition-colors hover:text-white">
-                        {n.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <nav aria-label="Подбор размера" className="min-w-0">
-                <p className="eyebrow text-on-graphite/50">Размеры</p>
-                <ul className="mt-4 grid gap-2.5">
-                  {fitLinks.map((n) => (
+                  {nav.map((n) => (
                     <li key={n.id}>
                       <a href={`#${n.id}`} className="text-[0.95rem] transition-colors hover:text-white">
                         {n.label}

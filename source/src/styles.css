@@ -434,6 +434,24 @@
   .field-input[aria-invalid="true"] {
     border-color: #ffb35c;
   }
+
+  /* Input on a light (paper) surface: follows the theme tokens. */
+  .field-light {
+    background: var(--mist);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .field-light::placeholder {
+    color: var(--muted);
+    opacity: 0.7;
+  }
+  .field-light:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .field-light[aria-invalid="true"] {
+    border-color: #e08a1e;
+  }
 }
 
 @keyframes logoFill {

@@ -2,7 +2,7 @@ export const site = {
   name: 'LIMPOPO SWIM',
   brand: 'LIMPOPO SPORT',
   description:
-    'LIMPOPO SWIM — подбор размера для плавания: таблицы размеров брендов (стартовые костюмы, купальники, шапочки, очки, ласты) и онлайн-расчёт по вашим меркам.',
+    'LIMPOPO SWIM — подбор размера для плавания: введите мерки, и сайт сверит их с официальными таблицами размеров брендов — стартовые костюмы, купальники и плавки.',
   /** Public URL of the deployed site (used for canonical/OG tags at build time). */
   url: 'https://limpopo-swim.example',
   whatsapp: '77002284560',

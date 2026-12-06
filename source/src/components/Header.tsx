@@ -5,11 +5,10 @@ import { useBodyLock, useScrolled } from '../lib/hooks';
 import { ArrowRight, ChatIcon, CloseIcon, MenuIcon } from './Illustrations';
 
 export const nav = [
-  { id: 'gear', label: 'Снаряжение' },
-  { id: 'brands', label: 'Бренды' },
-  { id: 'size-guide', label: 'Size Guide' },
   { id: 'find-your-size', label: 'Подбор размера' },
+  { id: 'size-guide', label: 'Таблицы' },
   { id: 'how-to-measure', label: 'Как измерять' },
+  { id: 'brands', label: 'Бренды' },
 ];
 
 export { Logo };
@@ -52,7 +51,7 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             <a href="#find-your-size" className="btn btn-solid btn-sm hidden sm:inline-flex">
-              Find your size <ArrowRight className="h-3.5 w-3.5" />
+              Подобрать размер <ArrowRight className="h-3.5 w-3.5" />
             </a>
             <button
               type="button"
@@ -71,7 +70,7 @@ export function Header() {
       {open && (
         <div id="mobile-menu" className="gutter fixed inset-x-0 bottom-0 top-[calc(4rem+env(safe-area-inset-top,0px))] z-40 overflow-y-auto bg-paper pb-[max(24px,env(safe-area-inset-bottom,0px))] lg:hidden">
           <nav aria-label="Мобильная навигация" className="wrap flex flex-col pt-4">
-            {[...nav, { id: 'find-your-size', label: 'Find your size' }].map((n, i) => (
+            {nav.map((n, i) => (
               <a
                 key={n.id}
                 href={`#${n.id}`}
